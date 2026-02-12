@@ -1,0 +1,32 @@
+# Purpose: Netlify build + local dev config for Vite + functions.
+# Contract: Routes /api/* to functions and bundles TS with esbuild.
+# Why: Keep frontend build and serverless API aligned in one config.
+# Verify: Run `netlify dev` and call /api/health.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[dev]
+  framework = "vite"
+  command = "npm run dev"
+  targetPort = 5173
+  port = 8888
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/import/chunk"
+  to = "/.netlify/functions/import-chunk"
+  status = 200
+
+[[redirects]]
+  from = "/api/import/finalize"
+  to = "/.netlify/functions/import-finalize"
+  status = 200
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
